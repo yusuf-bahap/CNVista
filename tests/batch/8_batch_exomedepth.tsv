@@ -1,0 +1,17 @@
+sample_id	chromosome	start	end	type	nexons	reads_ratio	BF
+PX001_run_1_2	chr5	70000000	70100000	deletion	5	0.5	20
+PX001_run_1_2	chr19	43000000	43050000	deletion	5	0.5	20
+PX001_run_1_2	chr1	150000000	150100000	duplication	5	0.5	20
+PX001_run_1_2	chr2	1000000	1100000	deletion	5	0.5	20
+PX001_run_9_9	chr5	70000000	70100000	deletion	5	0.5	20
+OTHER01_run_1_2	chr5	70005000	70095000	deletion	5	0.5	20
+OTHER01_run_1_2	chr19	43001000	43049000	deletion	5	0.5	20
+OTHER02_run_2_3	chr19	43001000	43049000	deletion	5	0.5	20
+OTHER03_run_3_4	chr19	43001000	43049000	deletion	5	0.5	20
+OTHER04_run_4_5	chr19	43001000	43049000	deletion	5	0.5	20
+OTHER05_run_5_6	chr19	43001000	43049000	deletion	5	0.5	20
+OTHER06_run_6_7	chr19	43001000	43049000	deletion	5	0.5	20
+OTHER07_run_7_8	chr1	150090000	150500000	duplication	5	0.5	20
+OTHER08_run_8_9	chr1	150000000	150100000	deletion	5	0.5	20
+OTHER08_run_8_9	chr2	1000000	1100000	deletion	5	0.5	20
+OTHER08_run_8_9	chr1	249100000	249200000	deletion	5	0.5	20

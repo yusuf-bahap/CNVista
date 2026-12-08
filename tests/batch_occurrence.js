@@ -1,0 +1,42 @@
+// Batch occurrence tests (synthetic data). Run: node tests/batch_occurrence.js [path/to/cnvista.html]   (needs: npm i playwright)
+const {chromium}=require('playwright');const path=require('path');const D=path.join(__dirname,'batch')+'/';
+const HTML=path.resolve(process.argv[2]||path.join(__dirname,'..','cnvista_v0.4.0.html'));
+let fail=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fail++};
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('DIALOG');d.dismiss()});
+ await p.goto('file://'+HTML);
+ await p.setInputFiles('#inp',['PX001_run_1_2/1_exomedepth.tsv','PX001_run_1_2/2_conifer.tsv','PX001_run_1_2/proband.log2.bedgraph','8_batch_exomedepth.tsv','8_batch_conifer.tsv'].map(f=>D+f));
+ await p.waitForTimeout(1200);
+ const g=await p.evaluate(()=>({cats:F.map(f=>f.name+':'+f.cat+':'+f.caller),BB:S.BB.map(x=>x.name+' N='+x.N+' pro='+x.nPro+' ex='+x.ex.size+' beyond='+x.beyond),
+   ev:S.K.map(k=>k.chrom+':'+k.type+' '+boTxt(k)),combos:Object.keys(S.combos)}));
+ console.log(g);
+ ok(g.cats.filter(s=>/batch.*:batch:/.test(s)).length===2,'batch files placed in the Batch occurrence group');
+ ok(g.cats.includes('8_batch_exomedepth.tsv:batch:ExomeDepth')&&g.cats.includes('8_batch_conifer.tsv:batch:CoNIFER'),'caller name from file name');
+ ok(g.BB.includes('ExomeDepth N=8 pro=1 ex=2 beyond=1'),'ExomeDepth: proband + same-person run excluded, N 10 -> 8; GRCh38 overflow detected');
+ ok(g.BB.includes('CoNIFER N=4 pro=1 ex=1 beyond=0'),'CoNIFER: N 5 -> 4');
+ ok(g.combos.every(c=>!/batch/i.test(c))&&g.ev.length===4,'batch files are not events / combinations');
+ const ev=Object.fromEntries(g.ev.map(s=>s.split(' ').length&&[s.split(' ')[0],s.slice(s.indexOf(' ')+1)]));
+ ok(ev['chr5:DEL']==='ED 1/8 · CoN 0/4','SMN-like deletion: low (proband and its second run not counted)');
+ ok(ev['chr19:DEL']==='ED 6/8 · CoN 3/4','polymorphic deletion: high, sorted by percentage');
+ ok(ev['chr1:DUP']==='ED 0/8 · CoN 0/4','10% overlap and other type not counted at 50%');
+ ok(await p.evaluate(()=>!!document.querySelector('#tbl tbody tr.faded')),'high-frequency rows faded');
+ await p.check('#fBo');await p.waitForTimeout(200);ok((await p.$eval('#cnt',x=>x.innerText))==='1 events','hide filter >5% (default) removes the three events seen in 12.5-75%');
+ await p.fill('#fBoPct','20');await p.waitForTimeout(200);ok((await p.$eval('#cnt',x=>x.innerText))==='3 events','threshold 20% removes only the chr19 event');
+ await p.fill('#fBoPct','80');await p.waitForTimeout(200);ok((await p.$eval('#cnt',x=>x.innerText))==='4 events','threshold 80% keeps it');
+ await p.selectOption('#boOv','0');await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>boTxt(S.K.find(k=>k.chrom==='chr1'&&k.type==='DUP')))==='ED 1/8 · CoN 0/4','any overlap counts the 10% overlap');
+ await p.selectOption('#boOv','0.5');await p.selectOption('#boRule','');await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>S.BB[0].N===9&&boTxt(S.K.find(k=>k.chrom==='chr5'))==='ED 2/9 · CoN 0/4'),'rule "identical ID only": the other run counts');
+ await p.selectOption('#boRule','_');await p.selectOption('#build','GRCh37');await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>S.BB.every(x=>!x.beyond)),'no overflow warning under GRCh37');
+ await p.selectOption('#build','GRCh38');await p.waitForTimeout(300);
+ ok(/beyond the GRCh38 chromosome ends/.test(await p.$eval('#status',x=>x.innerText)),'overflow warning in status (GRCh38)');
+ await p.evaluate(()=>pick(S.K.find(k=>k.chrom==='chr5').id,false));await p.waitForTimeout(300);
+ const info=await p.$eval('#dinfo',x=>x.innerText);console.log('   ',info.split('\n').pop());ok(/ExomeDepth 1\/8 \(13%; matching calls 90\.0 kb\) · CoNIFER 0\/4 \(0%\)/.test(info),'detail: count, percentage and size of matching calls');
+ ok(await p.evaluate(()=>/Batch · ExomeDepth/.test($("#plot").innerHTML)&&/Batch · CoNIFER/.test($("#plot").innerHTML)),'region view has batch tracks');
+ const html=await p.content();ok(!/OTHER\d|PX001_run_9_9/i.test(html),'no batch sample ID anywhere in the page (table, region view, titles, file list)');
+ // proband found from the folder name when the call file has no sample column
+ ok(await p.evaluate(()=>{F.length=0;const t="chrom\tstart\tend\ttype\nchr5\t70000000\t70100000\tDEL\n";F.push(classify("1_exomedepth.tsv","PX001_run_1_2/1_exomedepth.tsv",t));
+   F.push(classify("8_batch_exomedepth.tsv","8_batch_exomedepth.tsv","sample_id\tchromosome\tstart\tend\ttype\nPX001_run_1_2\tchr5\t70000000\t70100000\tdeletion\nPX001_run_9_9\tchr5\t70000000\t70100000\tdeletion\nB_1\tchr5\t70000000\t70100000\tdeletion\nC_1\tchr1\t1\t100\tdeletion\n"));
+   drawGroups();build();return S.BB[0].N===2&&S.BB[0].how==="file or folder name"&&boTxt(S.K[0])==="ED 1/2"}),'proband found from the folder name; N 4 -> 2');
+ ok(!errs.length,'no page errors '+errs.join(';'));
+ await b.close();console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0)})();

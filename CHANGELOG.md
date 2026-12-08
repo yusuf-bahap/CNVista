@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+New file: `cnvista_v0.4.0.html` (`cnvista.html` stays at 0.3.2).
+
+- **Batch occurrence**: for each event, CNVista counts how many other samples of the same sequencing batch carry the
+  same event, so that polymorphic regions and recurrent artefacts can be set aside quickly.
+  - New file group **Batch occurrence** for multi-sample call tables of the run (ExomeDepth `cnv_calls.tsv`,
+    CoNIFER `conifer_calls.tsv`, DRAGEN or other multi-sample VCF, any call table with a sample column). Files with
+    `batch` in the name are placed there automatically; any call file can be moved there with its menu. The caller
+    name comes from the file name or content. These files are used only for the count: they do not appear as events,
+    in the Venn diagram or in the caller combinations.
+  - A batch call matches an event when it has the same type (DEL/DUP) and at least 50 % reciprocal overlap (30, 70,
+    90 % or any overlap can be chosen).
+  - The proband (the sample of the patient's own call file, or the sample selected in a multi-sample file; otherwise
+    a sample ID found in the file or folder names) and other runs of the same person (same ID before the first `_`
+    by default; `-` or identical ID can be chosen) are excluded from the count and from the denominator N.
+  - Event table: a **Batch occurrence** column per caller (e.g. `ED 4/92 · CoN 1/92`), sortable by the highest
+    percentage; events above the chosen percentage are faded. Filter: *Hide events seen in more than X % of the
+    batch* (off by default, 5 %).
+  - Region view: one track per batch caller under the proband tracks, with the other samples' calls as anonymous
+    stacked bars (DEL/DUP colours); calls that are not counted for the selected event are pale.
+  - Event details: the count, percentage and size range of the matching batch calls.
+  - Summary tiles show N for each batch caller.
+  - Warning when batch coordinates lie beyond the chromosome ends of the selected build (hg19/hg38 mix-up), and
+    when the proband is not found in a batch file.
+  - Sample IDs of batch files are never shown: only counts and percentages.
+- Tests: `tests/batch_occurrence.js` with synthetic files in `tests/batch/`.
+
 ## 0.3.2 — 2026-11-17
 
 - **SVG export**: the downloaded region view used the page's colour variables, so lines and labels were missing

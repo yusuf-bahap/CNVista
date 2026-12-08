@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use CNVista in your work, please cite it as below."
 title: "CNVista: an offline browser tool for visual comparison of exome CNV calls from multiple callers"
 type: software
-version: 0.3.2
-date-released: 2026-11-17
+version: 0.4.0
+date-released: 2026-12-08
 license: MIT
 authors:
   - family-names: Bahap
@@ -41,4 +41,4 @@ references:
       - name: "1000 Genomes Project Consortium"
     journal: "Nature"
     year: 2015
-     notes: "Source of the example data (journal Supplementary File 1). PMID 26432245"
+    notes: "Source of the example data (journal Supplementary File 1). PMID 26432245"

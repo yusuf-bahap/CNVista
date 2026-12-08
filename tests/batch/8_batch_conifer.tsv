@@ -1,0 +1,6 @@
+sampleID	chromosome	start	stop	state
+PX001_run_1_2	chr19	43000000	43050000	del
+OTHER01_run_1_2	chr19	43000000	43050000	del
+OTHER02_run_2_3	chr19	43000000	43050000	del
+OTHER03_run_3_4	chr19	43000000	43050000	del
+OTHER04_run_4_5	chr5	69000000	69100000	dup
